@@ -1,0 +1,1658 @@
+/* =========================================================
+   Cabo Verde — Sabores y Tradiciones
+   Fase 3: accesibilidad y diseño adaptable
+
+   Mobile first:
+   - Base (móvil, desde 320px): una columna y menú compacto.
+   - 768px (tablet): tarjetas en dos columnas.
+   - 1024px (escritorio): menú horizontal y tres columnas.
+   - 1280px (escritorio amplio): más aire lateral.
+
+   Flexbox arma la navegación, las tarjetas, el pie
+   y los bloques con aside. Grid no es necesario aquí.
+   ========================================================= */
+
+:root {
+    /* Contraste AA. El gris anterior #65748a sobre #f4f6f8 daba 4.38:1.
+       --texto-suave #3d4c63 sobre #f6efe3 da 7.62:1 y sobre #fff da 8.71:1.
+       El rojo de texto pasa de #cf2027 (4.72:1 sobre #f6efe3) a #9d1c24 (7.00:1). */
+    --azul-profundo: #001b44;
+    --azul-header: #001b44;
+    --azul-control: #0e2a52;
+    --azul-banda: #163a66;
+    --azul-musica: #032653;
+    --hero-base: #0c2344;
+    --rojo: #9d1c24;
+    --rojo-hover: #7e1419;
+    --amarillo: #f5d000;
+    --blanco: #ffffff;
+    --crema: #f6efe3;
+    --gris: #f5f7fa;
+    --gris-tarjeta: #f4f6f8;
+    --texto: #1e3354;
+    --texto-suave: #3d4c63;
+    --texto-claro: #e8eef6;
+    --linea: #d5deea;
+    --fuente-texto: "Montserrat", "Segoe UI", sans-serif;
+    --fuente-titulo: "Cormorant Garamond", Georgia, serif;
+    --sombra: 0 12px 32px rgba(3, 38, 83, 0.08);
+    --radio: 1.25rem;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    overflow-x: clip;
+    font-family: var(--fuente-texto);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--texto);
+    background: var(--blanco);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+a {
+    color: var(--rojo);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--fuente-titulo);
+    font-weight: 600;
+    line-height: 1.05;
+    overflow-wrap: break-word;
+    margin: 0 0 0.75rem;
+}
+
+p {
+    margin: 0 0 1rem;
+}
+
+/* El destino del salto queda bajo la barra fija. */
+[id] {
+    scroll-margin-top: 5.5rem;
+}
+
+/* Accesibilidad: enlace para saltar la navegación repetida (WCAG 2.4.1). */
+.salto-contenido {
+    position: absolute;
+    z-index: 300;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--azul-profundo);
+    background: var(--blanco);
+    transform: translateY(-160%);
+}
+
+.salto-contenido:focus {
+    transform: translateY(0);
+}
+
+/* Foco visible. En fondo claro el anillo es azul oscuro (16.93:1 sobre blanco);
+   en barras oscuras pasa a amarillo (11.21:1 sobre #001b44). */
+:focus-visible {
+    outline: 3px solid var(--azul-profundo);
+    outline-offset: 3px;
+}
+
+.header :focus-visible,
+.footer :focus-visible,
+.hero :focus-visible,
+.cultura :focus-visible,
+.gastronomia-hero :focus-visible,
+.galeria-hero :focus-visible,
+.eventos-hero :focus-visible,
+.musica-eventos :focus-visible,
+.gastronomia-experiencia :focus-visible,
+.reproducir:focus-visible,
+.ver-youtube:focus-visible,
+.visor :focus-visible {
+    outline-color: var(--amarillo);
+}
+
+.solo-lectura {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+main:focus {
+    outline: none;
+}
+
+main:focus-visible {
+    outline: 3px solid var(--azul-profundo);
+    outline-offset: 4px;
+}
+
+/* =========================================================
+   ENCABEZADO Y NAVEGACIÓN (Flexbox)
+   ========================================================= */
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    color: var(--blanco);
+    background: var(--azul-header);
+    box-shadow: 0 8px 24px rgba(0, 16, 40, 0.18);
+}
+
+/* Franja decorativa con los colores de la bandera. No lleva texto. */
+.header::before {
+    content: "";
+    display: block;
+    height: 4px;
+    background: linear-gradient(90deg, #003893 0 42%, #ffffff 42% 58%, #cf2027 58% 72%, #003893 72%);
+}
+
+.navbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+}
+
+.logo {
+    display: block;
+    flex: 0 0 auto;
+    width: 3.6rem;
+    height: 3.6rem;
+}
+
+.logo img,
+.footer-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Menú hamburguesa: visible en móvil y tablet; el CSS de 1024px lo oculta. */
+.menu-boton {
+    display: none;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--texto-claro);
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--azul-control);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.js .menu-boton {
+    display: inline-flex;
+}
+
+.menu-boton-icono,
+.menu-boton-icono::before,
+.menu-boton-icono::after {
+    display: block;
+    width: 1.1rem;
+    height: 2px;
+    background: var(--blanco);
+}
+
+.menu-boton-icono {
+    position: relative;
+}
+
+.menu-boton-icono::before,
+.menu-boton-icono::after {
+    content: "";
+    position: absolute;
+    left: 0;
+}
+
+.menu-boton-icono::before { top: -6px; }
+.menu-boton-icono::after { top: 6px; }
+
+.menu-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-basis: 100%;
+}
+
+.js .menu-panel {
+    display: none;
+}
+
+.js .menu-boton[aria-expanded="true"] + .menu-panel {
+    display: flex;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--blanco);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.menu a:hover,
+.footer-navegacion a:hover {
+    color: var(--amarillo);
+}
+
+.menu a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35rem;
+}
+
+.navbar-utilidades {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.accesibilidad {
+    position: relative;
+}
+
+.accesibilidad-boton,
+.selector-idioma select {
+    min-height: 44px;
+    border: 2px solid var(--texto-claro);
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--azul-control);
+}
+
+.accesibilidad-boton {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.accesibilidad-panel {
+    position: absolute;
+    z-index: 200;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    display: grid;
+    gap: 0.45rem;
+    width: min(18rem, calc(100vw - 2rem));
+    padding: 0.85rem;
+    color: var(--texto);
+    background: var(--blanco);
+    border: 1px solid var(--linea);
+    border-radius: 1rem;
+    box-shadow: var(--sombra);
+}
+
+.accesibilidad-panel[hidden] {
+    display: none;
+}
+
+.accesibilidad-panel p {
+    margin: 0;
+    color: var(--texto);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.accesibilidad-panel button {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 2px solid transparent;
+    border-radius: 0.65rem;
+    color: var(--texto);
+    background: var(--blanco);
+    text-align: left;
+    cursor: pointer;
+}
+
+.accesibilidad-panel button:hover {
+    border-color: var(--linea);
+    background: var(--gris);
+}
+
+.accesibilidad-panel button[aria-pressed="true"] {
+    border-color: var(--azul-control);
+    color: var(--blanco);
+    background: var(--azul-control);
+}
+
+.accesibilidad-panel .restablecer {
+    color: var(--rojo);
+    background: #fffafa;
+    border-color: #f3d4d6;
+}
+
+.selector-idioma select {
+    min-width: 8.5rem;
+    padding: 0.4rem 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.selector-idioma select option {
+    color: var(--texto);
+    background: var(--blanco);
+}
+
+/* =========================================================
+   BOTONES Y TEXTOS DE SECCIÓN
+   ========================================================= */
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.75rem 1.4rem;
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--rojo);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.boton:hover {
+    background: var(--rojo-hover);
+    transform: translateY(-2px);
+}
+
+.etiqueta {
+    margin-bottom: 0.65rem;
+    color: var(--rojo);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.seccion-titulo,
+.introduccion-texto,
+.galeria-preview,
+.volver-seccion,
+.eventos-cierre,
+.contacto-texto {
+    text-align: center;
+}
+
+.seccion-titulo {
+    max-width: 46rem;
+    margin: 0 auto 2rem;
+}
+
+.seccion-titulo h2,
+.introduccion h2,
+.galeria-preview h2,
+.volver-seccion h2,
+.eventos-cierre h2,
+.contacto h2 {
+    font-size: clamp(2.1rem, 6vw, 3.6rem);
+    color: var(--azul-musica);
+}
+
+.seccion-titulo p:last-child,
+.introduccion-texto > p:last-child,
+.galeria-preview > p:not(.etiqueta),
+.texto-suave {
+    color: var(--texto-suave);
+}
+
+/* =========================================================
+   PORTADAS
+   ========================================================= */
+
+.hero,
+.gastronomia-hero,
+.galeria-hero,
+.eventos-hero {
+    display: flex;
+    align-items: center;
+    min-height: 28rem;
+    padding: 3.5rem 1.25rem;
+    color: var(--blanco);
+    background-color: var(--hero-base);
+    background-position: center;
+    background-size: cover;
+}
+
+.hero {
+    background-image:
+        linear-gradient(90deg, rgba(8, 20, 40, 0.88) 0%, rgba(8, 20, 40, 0.62) 48%, rgba(8, 20, 40, 0.38) 100%),
+        url("../img/galeria/playa-santa-maria.webp");
+}
+
+.gastronomia-hero {
+    background-image:
+        linear-gradient(90deg, rgba(8, 20, 40, 0.88) 0%, rgba(8, 20, 40, 0.55) 100%),
+        url("../img/gastronomia/cachupa.webp");
+}
+
+.galeria-hero {
+    background-image:
+        linear-gradient(90deg, rgba(8, 20, 40, 0.88) 0%, rgba(8, 20, 40, 0.5) 100%),
+        url("../img/galeria/costa-santo-antao.webp");
+}
+
+.eventos-hero {
+    background-image:
+        linear-gradient(90deg, rgba(8, 20, 40, 0.9) 0%, rgba(8, 20, 40, 0.55) 70%),
+        url("../img/eventos/carnaval-cabo-verde.webp");
+}
+
+.hero-contenido,
+.gastronomia-hero-contenido,
+.galeria-hero-contenido,
+.eventos-hero-contenido {
+    width: min(40rem, 100%);
+}
+
+.hero .etiqueta,
+.gastronomia-hero .etiqueta,
+.galeria-hero .etiqueta,
+.eventos-hero .etiqueta,
+.cultura .etiqueta,
+.musica-eventos .etiqueta,
+.gastronomia-experiencia .etiqueta {
+    color: var(--amarillo);
+}
+
+.hero h1,
+.gastronomia-hero h1,
+.galeria-hero h1,
+.eventos-hero h1 {
+    margin: 0.35rem 0 1rem;
+    color: var(--blanco);
+    font-size: clamp(2.6rem, 10vw, 5.5rem);
+    letter-spacing: -0.03em;
+}
+
+.hero p:not(.etiqueta),
+.gastronomia-hero p:not(.etiqueta),
+.galeria-hero p:not(.etiqueta),
+.eventos-hero p:not(.etiqueta) {
+    max-width: 38rem;
+    color: var(--blanco);
+    font-size: 1.05rem;
+}
+
+/* =========================================================
+   BLOQUES CON FLEXBOX
+   ========================================================= */
+
+.introduccion,
+.destacados,
+.galeria-preview,
+.gastronomia-introduccion,
+.gastronomia-platos,
+.gastronomia-secundaria,
+.sabores-seccion,
+.volver-seccion,
+.galeria-principal,
+.galeria-experiencias,
+.eventos-introduccion,
+.celebraciones,
+.eventos-cierre,
+.contacto {
+    padding: 3.5rem 1.25rem;
+}
+
+.introduccion,
+.galeria-preview,
+.gastronomia-introduccion,
+.gastronomia-platos,
+.sabores-seccion,
+.volver-seccion,
+.galeria-experiencias,
+.eventos-introduccion,
+.eventos-cierre,
+.contacto {
+    background: var(--blanco);
+}
+
+.destacados,
+.gastronomia-secundaria,
+.plato-principal,
+.celebraciones {
+    background: var(--gris);
+}
+
+.galeria-principal {
+    background: var(--crema);
+}
+
+/* Aside junto al texto: columna en móvil, fila desde escritorio. */
+.con-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.introduccion-texto,
+.gastronomia-intro-contenido,
+.eventos-introduccion .con-aside > div,
+.seccion-titulo {
+    max-width: 46rem;
+}
+
+.introduccion-texto,
+.gastronomia-intro-contenido {
+    margin-inline: auto;
+}
+
+.ficha {
+    padding: 1.25rem 1.25rem 1.25rem 1.1rem;
+    background: var(--gris-tarjeta);
+    border-left: 4px solid var(--rojo);
+    border-radius: var(--radio);
+}
+
+.ficha h2,
+.ficha h3 {
+    font-size: 1.8rem;
+    color: var(--azul-musica);
+}
+
+.ficha ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.ficha li + li {
+    margin-top: 0.55rem;
+}
+
+.ficha li span {
+    display: block;
+    color: var(--rojo);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Tarjetas: Flexbox con salto de línea. En móvil ocupan el 100%. */
+.tarjetas,
+.platos-grid,
+.secundarios-grid,
+.sabores-grid,
+.galeria-grid,
+.eventos-grid,
+.reproductor-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.tarjeta,
+.plato-card,
+.secundario-card,
+.sabor-card,
+.galeria-card,
+.evento-card,
+.pista-musical {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--blanco);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.tarjeta:hover,
+.plato-card:hover,
+.secundario-card:hover,
+.sabor-card:hover,
+.galeria-card:hover,
+.evento-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(3, 38, 83, 0.14);
+}
+
+.tarjeta-imagen,
+.plato-card-imagen,
+.secundario-imagen,
+.sabor-imagen,
+.galeria-card-imagen,
+.evento-card-imagen {
+    height: 14rem;
+    overflow: hidden;
+    background: #e8edf2;
+}
+
+.tarjeta-imagen img,
+.plato-card-imagen img,
+.secundario-imagen img,
+.sabor-imagen img,
+.galeria-card-imagen img,
+.evento-card-imagen img,
+.plato-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tarjeta-contenido,
+.plato-card-contenido,
+.secundario-card-contenido,
+.sabor-contenido,
+.galeria-card-contenido,
+.evento-card-contenido,
+.pista-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem 1.3rem 1.4rem;
+}
+
+.tarjeta-contenido h3,
+.plato-card-contenido h3,
+.secundario-card-contenido h3,
+.sabor-contenido h3,
+.galeria-card-contenido h3,
+.evento-card-contenido h3,
+.pista-info h4 {
+    color: var(--azul-musica);
+    font-size: clamp(1.8rem, 4vw, 2.35rem);
+}
+
+.tarjeta-contenido p,
+.plato-card-contenido p,
+.secundario-card-contenido p,
+.sabor-contenido p,
+.galeria-card-contenido p,
+.evento-card-contenido span,
+.pista-info p,
+.plato-contenido p:not(.etiqueta) {
+    color: var(--texto-suave);
+}
+
+.tarjeta-contenido a {
+    margin-top: auto;
+    font-weight: 700;
+    text-underline-offset: 0.2rem;
+}
+
+.plato-card-contenido span,
+.secundario-card-contenido span,
+.galeria-card-contenido span,
+.evento-card-contenido p,
+.pista-info span {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--rojo);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.plato-card-contenido em,
+.galeria-card-contenido em {
+    color: var(--azul-musica);
+    font-style: italic;
+}
+
+.cultura,
+.gastronomia-experiencia,
+.musica-eventos {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3.5rem 1.25rem;
+    color: var(--blanco);
+    background: var(--azul-banda);
+}
+
+.cultura,
+.gastronomia-experiencia {
+    align-items: center;
+}
+
+.gastronomia-experiencia,
+.musica-eventos {
+    background: var(--azul-musica);
+}
+
+.cultura-contenido,
+.experiencia-contenido {
+    width: min(44rem, 100%);
+    margin: 0 auto;
+    text-align: center;
+}
+
+.cultura h2,
+.experiencia-contenido h2,
+.musica-eventos h2 {
+    color: var(--blanco);
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+}
+
+.cultura p,
+.experiencia-contenido p:not(.etiqueta),
+.musica-eventos-texto p:not(.etiqueta),
+.generos-musicales span {
+    color: var(--texto-claro);
+}
+
+/* Plato principal: imagen y texto en columna; en escritorio, en fila. */
+.plato-principal {
+    display: flex;
+    flex-direction: column;
+}
+
+.plato-imagen {
+    min-height: 16rem;
+}
+
+.plato-imagen img {
+    min-height: 16rem;
+}
+
+.plato-contenido {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+}
+
+.plato-contenido h2 {
+    color: var(--azul-musica);
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
+}
+
+.nota-lateral {
+    margin-top: 0.5rem;
+    padding: 1rem 1rem 0.4rem;
+    background: var(--blanco);
+    border-radius: 1rem;
+}
+
+.nota-lateral ul {
+    margin: 0 0 1rem;
+    padding-left: 1.15rem;
+    color: var(--texto-suave);
+}
+
+.con-aside + .galeria-grid {
+    margin-top: 2rem;
+}
+
+.galeria-ampliar {
+    position: relative;
+    display: block;
+    height: 100%;
+    color: inherit;
+}
+
+.galeria-ampliar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.plato-imagen .galeria-ampliar {
+    min-height: 16rem;
+}
+
+.tarjeta-imagen .galeria-ampliar,
+.plato-card-imagen .galeria-ampliar,
+.secundario-imagen .galeria-ampliar,
+.sabor-imagen .galeria-ampliar,
+.evento-card-imagen .galeria-ampliar {
+    height: 100%;
+}
+
+.simbolo-imagen img,
+.bandera-imagen img {
+    object-fit: contain;
+    padding: 1.4rem;
+    background: #e8edf2;
+}
+
+.ampliar-pista {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--azul-profundo);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.musica-resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: min(1120px, 100%);
+    margin: 0 auto 2.5rem;
+}
+
+.generos-musicales {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-left: 1rem;
+    border-left: 3px solid rgba(255, 255, 255, 0.45);
+}
+
+.generos-musicales div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.generos-musicales b {
+    color: var(--amarillo);
+    font-family: var(--fuente-titulo);
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.musica-reproductor {
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.musica-reproductor > h3 {
+    color: var(--blanco);
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.reproductor-zona {
+    margin-top: auto;
+}
+
+.reproducir,
+.cerrar-reproductor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.8rem 1rem;
+    overflow-wrap: anywhere;
+    border: 0;
+    color: var(--blanco);
+    background: var(--azul-control);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pista-musical iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+/* Respaldo cuando YouTube no acepta el reproductor (file:// u origen nulo). */
+.reproductor-local {
+    display: flex;
+    flex-direction: column;
+    background: var(--azul-control);
+    color: var(--blanco);
+}
+
+.miniatura-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #071526;
+}
+
+.ver-youtube {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0.75rem 1rem 1rem;
+    padding: 0.7rem 1rem;
+    border: 2px solid var(--blanco);
+    border-radius: 999px;
+    color: var(--azul-profundo);
+    background: var(--blanco);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* =========================================================
+   FORMULARIO DE CONTACTO
+   ========================================================= */
+
+.contacto-bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.contacto-texto,
+.formulario {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+legend {
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.campo {
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 700;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.65rem 0.75rem;
+    color: var(--texto);
+    background: var(--blanco);
+    border: 2px solid #234064;
+    border-radius: 0.7rem;
+}
+
+.campo textarea {
+    min-height: 8rem;
+    resize: vertical;
+}
+
+.ayuda {
+    margin: 0.35rem 0 0;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.error {
+    margin: 0.35rem 0 0;
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+.error:empty {
+    display: none;
+}
+
+[aria-invalid="true"] {
+    border-color: var(--rojo);
+}
+
+.campo-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.campo-check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-height: 0;
+    margin-top: 0.2rem;
+    accent-color: var(--azul-control);
+}
+
+.campo-check label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.acciones-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.acciones-formulario button {
+    min-height: 44px;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    border: 2px solid var(--rojo);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.acciones-formulario button[type="submit"] {
+    color: var(--blanco);
+    background: var(--rojo);
+}
+
+.acciones-formulario button[type="reset"],
+.acciones-formulario button[type="button"] {
+    color: var(--rojo);
+    background: var(--blanco);
+}
+
+.mensaje-exito {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    color: #0d3b22;
+    background: #e7f6ec;
+    border: 2px solid #0d3b22;
+    border-radius: 0.8rem;
+    font-weight: 700;
+}
+
+.aviso-js {
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    color: var(--texto);
+    background: #fff6cc;
+}
+
+/* =========================================================
+   VISOR DE GALERÍA Y VOLVER ARRIBA
+   ========================================================= */
+
+.visor {
+    width: min(52rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--texto);
+    background: var(--blanco);
+}
+
+.visor::backdrop {
+    background: rgba(0, 12, 30, 0.78);
+}
+
+.visor-cerrar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid var(--azul-profundo);
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--azul-profundo);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.visor img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    background: #e8edf2;
+}
+
+.visor p {
+    margin: 0.75rem 0 0;
+}
+
+.volver-arriba {
+    position: fixed;
+    z-index: 80;
+    right: 1rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--blanco);
+    border-radius: 999px;
+    color: var(--blanco);
+    background: var(--azul-profundo);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--sombra);
+}
+
+.volver-arriba[hidden] {
+    display: none;
+}
+
+/* =========================================================
+   PIE DE PÁGINA (Flexbox)
+   ========================================================= */
+
+.footer {
+    padding: 2.5rem 1.25rem;
+    color: var(--blanco);
+    background: var(--azul-profundo);
+}
+
+.footer-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    text-align: center;
+}
+
+.footer-marca {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.footer-logo {
+    width: 4.2rem;
+    height: 4.2rem;
+    flex: 0 0 auto;
+}
+
+.footer-identidad p {
+    margin: 0;
+    color: var(--blanco);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.footer-nombre {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-size: 1.8rem;
+}
+
+.footer-navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1rem;
+}
+
+.footer-navegacion a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--blanco);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+.footer-info p {
+    margin: 0;
+}
+
+.footer-info small {
+    color: var(--texto-claro);
+}
+
+/* =========================================================
+   PREFERENCIAS DE ACCESIBILIDAD
+   ========================================================= */
+
+/* Aumentar texto: al cambiar la raíz, toda medida en rem crece. */
+html.texto-grande {
+    font-size: 118%;
+}
+
+html.alto-contraste,
+html.alto-contraste body {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+html.alto-contraste :is(
+    header, footer, main, section, article, aside, nav, div, form, fieldset, dialog
+) {
+    background-color: #000 !important;
+    color: #fff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+html.alto-contraste :is(h1, h2, h3, h4, p, li, span, a, label, legend, small, b, em) {
+    color: #fff !important;
+}
+
+html.alto-contraste a {
+    text-decoration: underline;
+}
+
+html.alto-contraste :is(button, .boton, .reproducir, .ver-youtube, input, select, textarea) {
+    color: #fff !important;
+    background: #000 !important;
+    border: 2px solid #fff !important;
+}
+
+html.alto-contraste img {
+    outline: 2px solid #fff;
+}
+
+html.reducir-movimiento,
+html.reducir-movimiento *,
+html.reducir-movimiento *::before,
+html.reducir-movimiento *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+}
+
+html.reducir-movimiento :is(
+    .tarjeta, .plato-card, .secundario-card, .sabor-card,
+    .galeria-card, .evento-card, .boton
+):hover {
+    transform: none;
+}
+
+/* Respeta la preferencia del sistema, además del botón del sitio. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    :is(.tarjeta, .plato-card, .secundario-card, .sabor-card, .galeria-card, .evento-card, .boton):hover {
+        transform: none;
+    }
+}
+
+/* =========================================================
+   TABLET — 768px
+   ========================================================= */
+
+@media (min-width: 768px) {
+    .navbar,
+    .introduccion,
+    .destacados,
+    .galeria-preview,
+    .cultura,
+    .gastronomia-introduccion,
+    .gastronomia-platos,
+    .gastronomia-secundaria,
+    .sabores-seccion,
+    .volver-seccion,
+    .galeria-principal,
+    .galeria-experiencias,
+    .eventos-introduccion,
+    .celebraciones,
+    .eventos-cierre,
+    .contacto,
+    .musica-eventos,
+    .gastronomia-experiencia,
+    .footer,
+    .hero,
+    .gastronomia-hero,
+    .galeria-hero,
+    .eventos-hero {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+    .hero,
+    .gastronomia-hero,
+    .galeria-hero,
+    .eventos-hero {
+        min-height: 34rem;
+    }
+
+    .tarjeta,
+    .plato-card,
+    .galeria-card,
+    .secundario-card,
+    .sabor-card,
+    .evento-card,
+    .pista-musical {
+        flex-basis: calc((100% - 1.5rem) / 2);
+        max-width: calc((100% - 1.5rem) / 2);
+    }
+
+    .plato-contenido {
+        padding: 3rem 2.5rem;
+    }
+}
+
+/* =========================================================
+   ESCRITORIO — 1024px
+   El menú pasa a fila horizontal y desaparece el botón.
+   ========================================================= */
+
+@media (min-width: 1024px) {
+    .menu-boton,
+    .js .menu-boton {
+        display: none;
+    }
+
+    .menu-panel,
+    .js .menu-panel,
+    .js .menu-boton[aria-expanded="true"] + .menu-panel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex: 1;
+        flex-basis: auto;
+        gap: 1rem;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .menu {
+        flex-direction: row;
+        gap: 1.35rem;
+        margin-left: 1rem;
+    }
+
+    .navbar-utilidades {
+        margin-left: auto;
+    }
+
+    .accesibilidad-panel {
+        right: 0;
+        left: auto;
+    }
+
+    .logo {
+        width: 4.6rem;
+        height: 4.6rem;
+    }
+
+    .con-aside,
+    .contacto-bloque,
+    .musica-resumen,
+    .plato-principal {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .con-aside > :first-child,
+    .contacto-texto,
+    .plato-imagen,
+    .plato-contenido,
+    .musica-eventos-texto {
+        flex: 1.3;
+    }
+
+    .con-aside > aside,
+    .formulario,
+    .generos-musicales {
+        flex: 0.9;
+    }
+
+    .introduccion-texto,
+    .contacto-texto {
+        text-align: left;
+    }
+
+    .secundario-card,
+    .sabor-card,
+    .evento-card,
+    .pista-musical {
+        flex-basis: calc((100% - 3rem) / 3);
+        max-width: calc((100% - 3rem) / 3);
+    }
+
+    .plato-imagen,
+    .plato-imagen img {
+        height: auto;
+        min-height: 100%;
+    }
+}
+
+/* =========================================================
+   ESCRITORIO AMPLIO — 1280px
+   ========================================================= */
+
+@media (min-width: 1280px) {
+    .navbar,
+    .hero,
+    .gastronomia-hero,
+    .galeria-hero,
+    .eventos-hero,
+    .introduccion,
+    .destacados,
+    .cultura,
+    .galeria-preview,
+    .footer {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+
+    .hero h1,
+    .gastronomia-hero h1,
+    .galeria-hero h1,
+    .eventos-hero h1 {
+        font-size: 6.2rem;
+    }
+}
+
+/* ===== Fase 4: Menús desplegables ===== */
+.tiene-submenu {
+    position: relative;
+}
+
+.submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--azul-oscuro, #001f4d);
+    min-width: 180px;
+    list-style: none;
+    padding: 0.5rem 0;
+    margin: 0;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 100;
+}
+
+.tiene-submenu:hover .submenu,
+.tiene-submenu:focus-within .submenu {
+    display: block;
+}
+
+.submenu a {
+    display: block;
+    padding: 0.6rem 1.2rem;
+    color: var(--blanco);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.submenu a:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--amarillo);
+}
+
+/* ===== Fase 4: Mensaje de bienvenida ===== */
+.mensaje-bienvenida {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--amarillo, #f4c430);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+}
+
+/* ===== Fase 4: Slider de imágenes ===== */
+.slider-seccion {
+    padding: 2rem 1rem 3rem;
+    background: var(--fondo-claro, #f7f4ef);
+}
+
+.slider {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.slider-contenedor {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.slider-slide {
+    min-width: 100%;
+    position: relative;
+}
+
+.slider-slide img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    display: block;
+}
+
+.slider-leyenda {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: white;
+    padding: 2rem 1.5rem 1rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 50%;
+    z-index: 10;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    transition: all 0.25s ease;
+}
+
+.slider-btn:hover {
+    background: rgba(255, 255, 255, 0.32);
+    border-color: rgba(255, 255, 255, 0.7);
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.slider-btn:active {
+    transform: translateY(-50%) scale(0.96);
+}
+
+.slider-btn.prev { left: 16px; }
+.slider-btn.next { right: 16px; }
+
+.slider-indicadores {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.slider-indicadores button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+
+.slider-indicadores button.activo {
+    background: white;
+}
+
+@media (max-width: 768px) {
+    .slider-slide img { height: 280px; }
+    .submenu { position: static; box-shadow: none; background: transparent; }
+    .tiene-submenu:hover .submenu { display: none; } /* en móvil el hamburguesa ya maneja */
+}
